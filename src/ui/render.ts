@@ -79,6 +79,28 @@ export function renderBanner(brief: Brief | null, now: Date, settings: ViewSetti
     </div>`;
 }
 
+/**
+ * Say so when a feed did not answer.
+ *
+ * Without this the page is indistinguishable from a slow news day, and the one
+ * thing you cannot work out from a short brief is whether it is short because
+ * little happened or because half the sources never replied.
+ */
+export function renderSourceNote(brief: Brief | null): string {
+  // Briefs written before per-source status existed have no sources array.
+  const sources = brief?.sources ?? [];
+  const down = sources.filter((source) => !source.ok);
+  if (down.length === 0) return '';
+
+  const names = down.map((source) => source.name || source.id).join(', ');
+  const subject = down.length === 1 ? 'That feed' : 'Those feeds';
+  const message = sources.some((source) => source.ok)
+    ? `Built without ${names}. ${subject} did not answer.`
+    : `No source answered. Nothing to show until one does.`;
+
+  return `<p class="source-note" role="status" dir="auto">${escapeHtml(message)}</p>`;
+}
+
 function renderInterests(interests: string[]): string {
   // Each interest is wrapped in <bdi> rather than joined into one string. The list
   // mixes Hebrew and English, and a single dir="auto" span picks its direction from
@@ -141,6 +163,7 @@ export function renderBrief(brief: Brief | null, now: Date, settings: ViewSettin
       <strong>${escapeHtml(greeting(now))}</strong>
       <span>${escapeHtml(stories)}</span>
     </div>
+    ${renderSourceNote(brief)}
     ${renderInterests(settings.interests)}
     ${renderBanner(brief, now, settings)}
     <main id="panel-brief" class="panel" dir="rtl" lang="he">${body}</main>

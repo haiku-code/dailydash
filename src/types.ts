@@ -46,10 +46,29 @@ export interface Article {
   summary?: string;
 }
 
+/**
+ * How one source fared during an ingest run.
+ *
+ * A feed that is down and a feed that had a quiet day both contribute no
+ * articles. Recording the difference is the only way the page can tell you
+ * which of the two happened.
+ */
+export interface SourceStatus {
+  id: string;
+  name: string;
+  ok: boolean;
+  /** Articles normalized out of this feed, before dedupe, window and ranking. */
+  count: number;
+  /** Why it failed. Absent when ok. */
+  error?: string;
+}
+
 /** What one ingest run produces, and what the dashboard renders. */
 export interface Brief {
   /** ISO 8601, UTC - when this brief was built. */
   fetchedAt: string;
+  /** One entry per configured source, in config order. */
+  sources: SourceStatus[];
   articles: Article[];
 }
 

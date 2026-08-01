@@ -1,6 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { AppSettings, Article, Brief, SourceConfig, Summarizer } from './types';
+import type {
+  AppSettings,
+  Article,
+  Brief,
+  SourceConfig,
+  SourceStatus,
+  Summarizer,
+} from './types';
 import { interleaveBySource } from './core/balance';
 import { toIsoUtc } from './core/dates';
 import { dedupe } from './core/dedupe';
@@ -53,15 +60,23 @@ export async function buildBrief(options: IngestOptions): Promise<Brief> {
   const sources = options.sources ?? (await loadSources());
   const summarizer = options.summarizer ?? makeSummarizer('extractive');
 
+  // One source failing must not cost you the other's stories, so each is
+  // caught on its own and the run continues. What happened is recorded rather
+  // than only logged: downstream, a feed that was down and a feed that had a
+  // quiet day look identical.
   const collected: Article[] = [];
+  const statuses: SourceStatus[] = [];
   for (const source of sources) {
     try {
       const xml = await loadFeedXml(source, { live, now });
       const articles = normalizeFeed(parseFeed(xml), source);
       onProgress(`${source.id}: ${articles.length} items`);
       collected.push(...articles);
+      statuses.push({ id: source.id, name: source.name, ok: true, count: articles.length });
     } catch (error) {
-      onProgress(`${source.id}: unavailable (${(error as Error).message})`);
+      const message = (error as Error).message;
+      onProgress(`${source.id}: unavailable (${message})`);
+      statuses.push({ id: source.id, name: source.name, ok: false, count: 0, error: message });
     }
   }
 
@@ -71,5 +86,5 @@ export async function buildBrief(options: IngestOptions): Promise<Brief> {
     interleaveBySource(ranked, settings.maxArticles),
   );
 
-  return { fetchedAt: toIsoUtc(now), articles };
+  return { fetchedAt: toIsoUtc(now), sources: statuses, articles };
 }

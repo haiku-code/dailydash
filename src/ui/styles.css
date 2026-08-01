@@ -191,6 +191,21 @@ body {
   opacity: 0.75;
 }
 
+/* ------------------------------------------------------------ source note
+ * Shown only when a feed did not answer. Quiet on purpose: it explains a
+ * short brief, it is not an error the reader has to act on. */
+
+.source-note {
+  direction: ltr;
+  text-align: left;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+  border-inline-start: 2px solid var(--muted);
+  padding-inline-start: 10px;
+  opacity: 0.85;
+}
+
 /* -------------------------------------------------------------- ranked by
  * A quiet one-line row plus the gear that reveals the interests editor.
  * The label is English and the interests may be Hebrew; LTR with bidi doing
