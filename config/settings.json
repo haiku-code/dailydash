@@ -1,5 +1,13 @@
 {
-  "interests": ["ai", "agents", "developer tools", "security", "startups"],
+  "interests": [
+    "בינה מלאכותית",
+    "אבטחה",
+    "כלי פיתוח",
+    "סטארטאפים",
+    "ai",
+    "security",
+    "startups"
+  ],
   "windowHours": 24,
   "freshnessThresholdHours": 12,
   "maxArticles": 8,

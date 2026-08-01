@@ -10,6 +10,9 @@ why a working software engineer should care. Plain language, no hype, no
 marketing adjectives. If an item is thin on substance, say so briefly rather
 than padding it.
 
+Write each summary in the same language as the item you are summarizing. A
+Hebrew item gets a Hebrew summary; an English item gets an English summary.
+
 Respond with JSON only - no prose, no code fences - in exactly this shape:
 {"summaries":[{"id":"<the id you were given>","summary":"<your text>"}]}
 

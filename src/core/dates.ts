@@ -43,6 +43,33 @@ export function toIsoUtc(d: Date): string {
   return `${d.toISOString().slice(0, 19)}Z`;
 }
 
+const DAY_MS = 86_400_000;
+
+function pad2(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+/**
+ * A timestamp with no language in it.
+ *
+ * Under a day old shows a 24-hour clock time; anything older shows a numeric
+ * date. Both are pure digits, so one string reads correctly in a Hebrew
+ * right-to-left card and an English left-to-right one, with nothing to
+ * translate and no mixed-direction text to lay out.
+ *
+ * Rendered in local time, so a reader compares it against their own clock.
+ */
+export function formatFeedTime(iso: string, now: Date): string {
+  const then = Date.parse(iso);
+  if (Number.isNaN(then)) return '';
+
+  const d = new Date(then);
+  if (now.getTime() - then < DAY_MS) {
+    return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  }
+  return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${String(d.getFullYear()).slice(-2)}`;
+}
+
 /**
  * "3 hours ago" / "in 2 hours". Takes `now` so it can be tested.
  */

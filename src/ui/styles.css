@@ -1,22 +1,78 @@
-:root {
+/* DailyDash
+ *
+ * Two token sets, one layout. Every colour below the token blocks comes from a
+ * var(); nothing further down hardcodes a hex or an rgba.
+ *
+ * Direction: the page chrome is English and stays LTR. Only #panel-brief and
+ * the cards inside it are RTL. Everything is written with logical properties
+ * (margin-inline, padding-inline, border-inline-*) so a single rule serves
+ * both directions and the RTL region needs almost no overrides of its own.
+ */
+
+:root[data-theme='light'] {
+  --bg: #fbf8f3;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --line: #e7e0d5;
+  --text: #1c1a17;
+  --muted: #6f6858;
+  --accent: #c2410c;
+  --accent-soft: rgba(194, 65, 12, 0.09);
+  --accent-ink: #ffffff;
+  --summary: #45403a;
+  --shadow: 0 1px 2px rgba(28, 26, 23, 0.05), 0 8px 24px rgba(28, 26, 23, 0.06);
+  --header-from: #ffd9a8;
+  --header-to: #ffb3c1;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
   --bg: #10131a;
   --surface: #171b24;
+  --surface-raised: #1d222d;
   --line: #262c38;
   --text: #e6e9ef;
   --muted: #99a1b0;
   --accent: #f2b544;
+  --accent-soft: rgba(242, 181, 68, 0.1);
+  --accent-ink: #1a1200;
+  --summary: #cdd3de;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --header-from: #2b2140;
+  --header-to: #14243d;
   color-scheme: dark;
+}
+
+/* No webfonts. The app has to look right with the network off, which is the
+ * whole point of the offline fixtures. These are name-only stacks: nothing is
+ * bundled and nothing is fetched. Ploni is named first so it is picked up
+ * automatically if it is ever installed; today it resolves to Arial Hebrew.
+ *
+ * All sans, and display is the same family as body, so headline hierarchy has
+ * to come from weight, size, colour and spacing rather than a family switch.
+ * Arial Hebrew ships Light, Regular and Bold only, so headings use 700 rather
+ * than a 600 the fallback would have to synthesize. */
+:root {
+  --font-body: 'Ploni', 'Assistant', 'Arial Hebrew', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: 'Ploni', 'Assistant', 'Arial Hebrew', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --radius-card: 12px;
+  --radius-pill: 999px;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  background: var(--bg);
+}
+
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 16px/1.55 var(--font-body);
+  -webkit-font-smoothing: antialiased;
 }
 
 #app {
@@ -25,9 +81,25 @@ body {
   padding: 24px 20px 64px;
 }
 
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+/* ---------------------------------------------------------------- topbar
+ * English chrome. Title at the inline start, tabs and theme toggle at the
+ * inline end. Pinned LTR so it never inherits the brief panel's direction. */
+
 .topbar {
+  direction: ltr;
+  text-align: left;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   padding-bottom: 16px;
@@ -37,40 +109,255 @@ body {
 .topbar h1 {
   margin: 0;
   font-size: 22px;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 
 .topbar nav {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .tab,
-.inbox {
+.inbox,
+.theme-toggle {
   background: none;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--muted);
   cursor: pointer;
   font: inherit;
   font-size: 14px;
+  line-height: 1.4;
   padding: 5px 12px;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .tab:hover,
-.inbox:hover {
+.inbox:hover,
+.theme-toggle:hover {
   color: var(--text);
+  border-color: var(--line);
 }
 
 .tab.is-active {
   border-color: var(--line);
   background: var(--surface);
   color: var(--text);
+  font-weight: 600;
+  box-shadow: var(--shadow);
 }
 
+/* The toggle is an icon button, so it needs a square-ish box at the same
+ * height as a tab rather than the same horizontal padding. */
+.theme-toggle {
+  padding-inline: 9px;
+}
+
+/* --------------------------------------------------------------- greeting
+ * The warm banner at the top of the brief. English, so it is pinned LTR even
+ * if Task 6 renders it inside the RTL panel. */
+
+.greeting {
+  direction: ltr;
+  text-align: left;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
+  margin-top: 20px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--header-from), var(--header-to));
+  color: var(--text);
+}
+
+.greeting > * {
+  margin: 0;
+}
+
+.greeting > :first-child {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.greeting > :last-child:not(:first-child) {
+  font-size: 14px;
+  opacity: 0.75;
+}
+
+/* -------------------------------------------------------------- ranked by
+ * A quiet one-line row plus the gear that reveals the interests editor.
+ * The label is English and the interests may be Hebrew; LTR with bidi doing
+ * the work inside is the correct reading order for that mix. */
+
+.ranked-by {
+  direction: ltr;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.ranked-by-toggle {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  padding: 4px 7px;
+}
+
+.ranked-by-toggle:hover {
+  color: var(--accent);
+  border-color: var(--line);
+}
+
+/* --------------------------------------------------------- interests editor
+ * Hidden by the `hidden` attribute, so the [hidden] rule below has to outrank
+ * the display rule above it. It does: .interests-editor[hidden] is one
+ * attribute selector heavier. */
+
+.interests-editor {
+  direction: ltr;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface-raised);
+}
+
+.interests-editor[hidden] {
+  display: none;
+}
+
+.interests-editor input {
+  flex: 1 1 12ch;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  padding: 7px 10px;
+}
+
+.interests-editor input::placeholder {
+  color: var(--muted);
+}
+
+/* No outline: none here. The global :focus-visible outline is the only focus
+   cue on the page, and suppressing it just for this input would make the
+   settings editor the one control a keyboard user cannot locate the same way. */
+.interests-editor input:focus {
+  border-color: var(--accent);
+}
+
+.interests-editor button {
+  background: var(--accent);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--accent-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 7px 14px;
+}
+
+.interests-editor button:hover {
+  opacity: 0.9;
+}
+
+/* The row holding the text input and its Add button. Any wrapper Task 6 uses
+ * lays out the same way; the direct-child selector keeps .chips out of it. */
+.interests-editor > form,
+.interests-editor > div:not(.chips) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.interests-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ------------------------------------------------------------------ chips
+ * A chip may hold Hebrew or English and carries dir="auto", so it is built
+ * entirely from logical properties. The tighter padding sits next to the
+ * remove button whichever side bidi puts it on. */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-inline-size: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.4;
+  padding-block: 4px;
+  padding-inline: 11px 5px;
+}
+
+.chip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1;
+  padding: 0;
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.chip button:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  opacity: 1;
+}
+
+/* ----------------------------------------------------------------- banner
+ * Staleness notice. English, so LTR. */
+
 .banner {
+  direction: ltr;
+  text-align: left;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -79,7 +366,7 @@ body {
   padding: 12px 16px;
   border: 1px solid var(--accent);
   border-radius: 10px;
-  background: rgba(242, 181, 68, 0.08);
+  background: var(--accent-soft);
   font-size: 14px;
 }
 
@@ -87,17 +374,20 @@ body {
   background: var(--accent);
   border: none;
   border-radius: 7px;
-  color: #1a1200;
+  color: var(--accent-ink);
   cursor: pointer;
   font: inherit;
   font-weight: 600;
   padding: 6px 14px;
+  white-space: nowrap;
 }
 
 .banner button:disabled {
   opacity: 0.6;
   cursor: default;
 }
+
+/* ----------------------------------------------------------------- panels */
 
 .panel {
   display: block;
@@ -108,62 +398,127 @@ body {
   display: none;
 }
 
+/* The brief is the only RTL region on the page. Hebrew wants more leading
+ * than Latin: it has no ascenders or descenders to break up a block, so
+ * tight leading reads as a wall of text. */
+#panel-brief {
+  direction: rtl;
+  text-align: right;
+  line-height: 1.65;
+}
+
+#panel-workshop {
+  direction: ltr;
+  text-align: left;
+}
+
+/* ------------------------------------------------------------------ cards */
+
 .card {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   background: var(--surface);
+  box-shadow: var(--shadow);
   padding: 16px 18px;
   margin-bottom: 12px;
 }
 
+.card:hover {
+  background: var(--surface-raised);
+  border-color: var(--line);
+}
+
+/* The accent rail. border-inline-start puts it on the right in the RTL brief
+ * and would put it on the left anywhere LTR, from one rule. It is declared at
+ * full width up front and only changes colour on hover, so nothing reflows. */
+#panel-brief .card {
+  border-inline-start: 3px solid transparent;
+  padding-inline-start: 16px;
+}
+
+#panel-brief .card:hover {
+  border-inline-start-color: var(--accent);
+}
+
 .card .title {
+  display: block;
   color: var(--text);
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.35;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
   text-decoration: none;
+  text-wrap: balance;
 }
 
 .card .title:hover {
   color: var(--accent);
 }
 
+/* The one LTR island inside an RTL card. inline-flex rather than flex on
+ * purpose: as an inline box it is placed by the card's text-align, so it sits
+ * against the reading edge (right in the brief, left in LTR), while Task 6's
+ * dir="ltr" keeps "geektime . 2h ago" in English order inside it. A block
+ * flex container would ignore text-align and strand it on the wrong edge. */
 .card .meta {
-  color: var(--muted);
-  display: flex;
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
+  margin-top: 7px;
+  color: var(--muted);
   font-size: 13px;
-  margin-top: 6px;
+  line-height: 1.4;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .card .source {
   text-transform: capitalize;
+  font-weight: 500;
+}
+
+.card .dot {
+  opacity: 0.55;
 }
 
 .card .summary {
-  margin: 10px 0 12px;
-  color: #cdd3de;
+  margin: 11px 0 13px;
+  color: var(--summary);
   font-size: 15px;
+  line-height: 1.68;
 }
 
+/* Cards carry up to six bilingual tags, so this is a wrapping grid of pills
+ * and never a single row. The row gap is a touch larger than the column gap
+ * so two and three-row footers stay legible. */
 .card footer {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  align-items: center;
+  gap: 7px 6px;
 }
 
 .tag {
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--muted);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
   font-size: 12px;
+  line-height: 1.5;
   padding: 2px 9px;
+  white-space: nowrap;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
+
+/* ------------------------------------------------------- empty and workshop */
 
 .empty,
 .workshop-empty {
   color: var(--muted);
   padding: 32px 0;
+  text-align: center;
+  line-height: 1.7;
 }
 
 .workshop h1,
@@ -172,12 +527,76 @@ body {
   line-height: 1.3;
 }
 
+.workshop p,
+.workshop li {
+  color: var(--summary);
+}
+
+.workshop a {
+  color: var(--accent);
+}
+
 .workshop code,
 .empty code,
 .workshop-empty code {
-  background: var(--surface);
+  background: var(--surface-raised);
   border: 1px solid var(--line);
   border-radius: 5px;
   font-size: 13px;
   padding: 1px 5px;
+}
+
+.workshop pre {
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow-x: auto;
+  padding: 12px 14px;
+}
+
+.workshop pre code {
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+/* ----------------------------------------------------------------- motion
+ * All of it lives in here. A reduced-motion reader gets no fade, no stagger
+ * and no transform, not a faster version of them. */
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Task 6 sets --i inline per card; the fallback keeps a stray card from
+   * animating with an invalid delay. */
+  .card {
+    animation: rise 300ms ease backwards;
+    animation-delay: calc(var(--i, 0) * 40ms);
+    transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+  }
+
+  .tab,
+  .inbox,
+  .theme-toggle,
+  .card .title,
+  .chip button,
+  .ranked-by-toggle,
+  .interests-editor input,
+  .interests-editor button,
+  .banner button {
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+  }
 }
