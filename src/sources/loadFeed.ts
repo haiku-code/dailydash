@@ -8,6 +8,7 @@ export const projectRoot = path.resolve(here, '..', '..');
 
 const DAY_MS = 86_400_000;
 const PUBDATE_TAG = /<(pubDate|published|updated)>([\s\S]*?)<\/\1>/g;
+const CDATA = /^<!\[CDATA\[([\s\S]*)\]\]>$/;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -28,6 +29,19 @@ function formatRfc822(instant: Date, offsetMinutes: number): string {
   );
 }
 
+/**
+ * Peel a CDATA wrapper off a tag's contents, remembering whether there was one.
+ *
+ * Some feeds wrap every element, dates included. The date text has to come out
+ * before it can be parsed, and the wrapper has to go back on afterwards so the
+ * fixture stays the shape the parser expects.
+ */
+function unwrapCdata(value: string): { text: string; wrapped: boolean } {
+  const trimmed = value.trim();
+  const match = CDATA.exec(trimmed);
+  return match ? { text: match[1].trim(), wrapped: true } : { text: trimmed, wrapped: false };
+}
+
 function offsetOf(dateString: string): number {
   const m = /([+-])(\d{2})(\d{2})\s*$/.exec(dateString.trim());
   if (!m) return 0;
@@ -45,7 +59,7 @@ function offsetOf(dateString: string): number {
  */
 export function ageFixture(xml: string, now: Date): string {
   const stamps = [...xml.matchAll(PUBDATE_TAG)]
-    .map((m) => Date.parse(m[2].trim()))
+    .map((m) => Date.parse(unwrapCdata(m[2]).text))
     .filter((t) => !Number.isNaN(t));
   if (stamps.length === 0) return xml;
 
@@ -55,10 +69,11 @@ export function ageFixture(xml: string, now: Date): string {
   if (Math.abs(shift) < DAY_MS / 24) return xml;
 
   return xml.replace(PUBDATE_TAG, (whole, tag: string, value: string) => {
-    const original = Date.parse(value.trim());
+    const { text, wrapped } = unwrapCdata(value);
+    const original = Date.parse(text);
     if (Number.isNaN(original)) return whole;
-    const moved = new Date(original + shift);
-    return `<${tag}>${formatRfc822(moved, offsetOf(value))}</${tag}>`;
+    const moved = formatRfc822(new Date(original + shift), offsetOf(text));
+    return `<${tag}>${wrapped ? `<![CDATA[${moved}]]>` : moved}</${tag}>`;
   });
 }
 
