@@ -33,7 +33,11 @@ scripts/    the ingest entry point
 ```
 
 The pipeline is `fetch → parse → normalize → dedupe → window → rank →
-summarize → write`, composed in `src/pipeline.ts`.
+balance → summarize → write`, composed in `src/pipeline.ts`.
+
+`balance` (`src/core/balance.ts`) fills the page in rounds, one turn per
+source. Ranking is fair per article and still lets the highest-volume feed own
+every slot, because it simply has more entries competing for them.
 
 ## Conventions
 
@@ -50,10 +54,20 @@ summarize → write`, composed in `src/pipeline.ts`.
 - Browser code talks to Node only through `/api/*`. Do not import anything from
   `src/pipeline.ts`, `src/store/`, or `src/sources/` into `src/ui/`.
 - TypeScript is strict. Prefer a narrow type over `any`.
+- **Feeds do not agree on shape.** Two are wired up and they already differ on
+  where subjects live (`<category>` repeated vs one comma-joined `<tags>`),
+  whether elements are CDATA-wrapped, and whether the channel carries its own
+  `<pubDate>`. Read a new fixture before assuming it looks like the last one.
+- **One source failing must not cost you the others.** Each is loaded inside
+  its own try/catch and the outcome is recorded in `Brief.sources`, so the page
+  can tell a feed that was down from a quiet news day.
 
 ## Not done yet
 
-- One source. `config/sources.json` is an array and the pipeline loops over it,
-  but nothing has been exercised with a second feed.
+- The Ynet fixture is the section feed as fetched: about 2.7 items a day over
+  11 days, so only two of them fall inside the 24h window. The balance step's
+  flood case is covered by unit tests, not by the offline fixtures.
+- `EDITORIAL_TAGS` in `src/core/normalize.ts` holds the one section marker
+  present in the fixtures. Extend it when a feed ships a new one.
 - `inboxUrl` in settings is unused by the UI.
 - The dev API is dev-only; there is no production server.
