@@ -6,6 +6,33 @@ const MONTHS: Record<string, number> = {
 const RFC822 =
   /^\s*(?:[A-Za-z]{3},\s*)?(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})\s+(\d{2}):(\d{2})(?::(\d{2}))?\s*([+-]\d{4}|[A-Z]{2,4})?\s*$/;
 
+/** The zone abbreviations RFC 822 names, in minutes east of UTC. */
+const ZONE_MINUTES: Record<string, number> = {
+  ut: 0, utc: 0, gmt: 0,
+  est: -300, edt: -240, cst: -360, cdt: -300,
+  mst: -420, mdt: -360, pst: -480, pdt: -420,
+};
+
+/**
+ * Minutes east of UTC for an RFC-822 zone field.
+ *
+ * A missing zone means UTC, and so does an abbreviation we don't know: the
+ * clock reading is the only thing left to go on, and guessing an offset would
+ * be worse than reading it as written.
+ */
+function zoneMinutes(zone: string | undefined): number {
+  if (!zone) return 0;
+
+  const numeric = /^([+-])(\d{2})(\d{2})$/.exec(zone);
+  if (numeric) {
+    const [, sign, hours, minutes] = numeric;
+    const east = Number(hours) * 60 + Number(minutes);
+    return sign === '-' ? -east : east;
+  }
+
+  return ZONE_MINUTES[zone.toLowerCase()] ?? 0;
+}
+
 /**
  * Parse a feed date into a UTC instant.
  *
@@ -20,7 +47,7 @@ export function parseFeedDate(input: string | undefined | null): Date | null {
 
   const m = RFC822.exec(raw);
   if (m) {
-    const [, day, monthName, year, hour, minute, second] = m;
+    const [, day, monthName, year, hour, minute, second, zone] = m;
     const month = MONTHS[monthName.toLowerCase()];
     if (month === undefined) return null;
     const ms = Date.UTC(
@@ -31,7 +58,7 @@ export function parseFeedDate(input: string | undefined | null): Date | null {
       Number(minute),
       Number(second ?? '0'),
     );
-    return new Date(ms);
+    return new Date(ms - zoneMinutes(zone) * 60_000);
   }
 
   const iso = Date.parse(raw);
