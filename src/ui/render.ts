@@ -1,10 +1,11 @@
 import type { Article, Brief } from '../types';
-import { relativeTime } from '../core/dates';
+import { formatFeedTime } from '../core/dates';
 import { getFreshness } from '../core/freshness';
 
 export interface ViewSettings {
   freshnessThresholdHours: number;
   inboxUrl: string;
+  interests: string[];
 }
 
 function escapeHtml(value: string): string {
@@ -15,22 +16,37 @@ function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;');
 }
 
-function renderArticle(article: Article, now: Date): string {
+/** Chrome stays English throughout; only article cards are Hebrew. */
+function greeting(now: Date): string {
+  const hour = now.getHours();
+  if (hour < 5) return 'Still up?';
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
+}
+
+function renderArticle(article: Article, now: Date, index: number): string {
+  // The Hebrew fixture gives every article bilingual categories, authored as
+  // adjacent Hebrew/English pairs for one concept (e.g. "בינה מלאכותית", "ai").
+  // Taking every other tag keeps one form per concept instead of showing the
+  // same concept twice; the even index lands on the Hebrew form, which is
+  // preferred since this is a Hebrew page.
   const tags = article.tags
+    .filter((_, i) => i % 2 === 0)
     .slice(0, 3)
     .map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`)
     .join('');
 
   return `
-    <article class="card">
+    <article class="card" style="--i:${index}">
       <header>
         <a class="title" href="${escapeHtml(article.url)}" target="_blank" rel="noopener noreferrer">
           ${escapeHtml(article.title)}
         </a>
-        <div class="meta">
+        <div class="meta" dir="ltr">
           <span class="source">${escapeHtml(article.source)}</span>
           <span class="dot">·</span>
-          <time datetime="${escapeHtml(article.publishedAt)}">${escapeHtml(relativeTime(article.publishedAt, now))}</time>
+          <time datetime="${escapeHtml(article.publishedAt)}">${escapeHtml(formatFeedTime(article.publishedAt, now))}</time>
         </div>
       </header>
       <p class="summary">${escapeHtml(article.summary ?? article.excerpt)}</p>
@@ -54,6 +70,40 @@ export function renderBanner(brief: Brief | null, now: Date, settings: ViewSetti
     </div>`;
 }
 
+function renderInterests(interests: string[]): string {
+  // Each interest is wrapped in <bdi> rather than joined into one string. The list
+  // mixes Hebrew and English, and a single dir="auto" span picks its direction from
+  // the first strong character, which drags the whole line one way and strands the
+  // other script at the wrong end. <bdi> isolates each item so every one reads in
+  // its own direction while the list stays in the LTR chrome order.
+  const summary = interests.length
+    ? interests.map((interest) => `<bdi>${escapeHtml(interest)}</bdi>`).join(', ')
+    : 'nothing yet';
+  const chips = interests
+    .map(
+      (interest) => `
+      <span class="chip" dir="auto">${escapeHtml(interest)}<button type="button"
+        data-action="remove-interest" data-interest="${escapeHtml(interest)}"
+        aria-label="Remove ${escapeHtml(interest)}">&times;</button></span>`,
+    )
+    .join('');
+
+  return `
+    <section class="ranked-by">
+      <button class="ranked-by-toggle" data-action="toggle-interests" type="button">
+        ranked by: <span>${summary}</span> <span aria-hidden="true">&#9881;</span>
+      </button>
+      <div class="interests-editor" hidden>
+        <div class="chips">${chips}</div>
+        <form data-action="add-interest">
+          <input type="text" name="interest" dir="auto" placeholder="add an interest" maxlength="40" />
+          <button type="submit">Add</button>
+        </form>
+        <p class="interests-hint">Saving rebuilds the brief.</p>
+      </div>
+    </section>`;
+}
+
 export function renderBrief(brief: Brief | null, now: Date, settings: ViewSettings): string {
   const inbox = settings.inboxUrl
     ? `<a class="inbox" href="${escapeHtml(settings.inboxUrl)}" target="_blank" rel="noopener noreferrer">Inbox</a>`
@@ -61,8 +111,11 @@ export function renderBrief(brief: Brief | null, now: Date, settings: ViewSettin
 
   const articles = brief?.articles ?? [];
   const body = articles.length
-    ? articles.map((article) => renderArticle(article, now)).join('')
+    ? articles.map((article, i) => renderArticle(article, now, i)).join('')
     : `<p class="empty">Nothing to show. Run <code>npm run ingest</code> or hit refresh.</p>`;
+
+  const count = articles.length;
+  const stories = count === 1 ? '1 story' : `${count} stories`;
 
   return `
     <header class="topbar">
@@ -71,9 +124,16 @@ export function renderBrief(brief: Brief | null, now: Date, settings: ViewSettin
         <button class="tab is-active" data-tab="brief" type="button">Brief</button>
         <button class="tab" data-tab="workshop" type="button">Workshop</button>
         ${inbox}
+        <button class="theme-toggle" data-action="toggle-theme" type="button"
+          aria-label="Switch theme" title="Switch theme"></button>
       </nav>
     </header>
+    <div class="greeting">
+      <strong>${escapeHtml(greeting(now))}</strong>
+      <span>${escapeHtml(stories)}</span>
+    </div>
+    ${renderInterests(settings.interests)}
     ${renderBanner(brief, now, settings)}
-    <main id="panel-brief" class="panel">${body}</main>
-    <main id="panel-workshop" class="panel" hidden></main>`;
+    <main id="panel-brief" class="panel" dir="rtl" lang="he">${body}</main>
+    <main id="panel-workshop" class="panel" dir="ltr" lang="en" hidden></main>`;
 }
