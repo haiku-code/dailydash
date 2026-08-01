@@ -14,13 +14,15 @@
     "ingest": "tsx scripts/ingest.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepare": "lefthook install"
   },
   "dependencies": {
     "fast-xml-parser": "^4.5.1"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
+    "lefthook": "^2.1.10",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "vite": "^6.0.7",

@@ -1,0 +1,9 @@
+# Git hooks. Installed by `npm install` via the `prepare` script.
+# Refer for explanation to following link:
+#   https://lefthook.dev/configuration/
+
+pre-commit:
+  parallel: false
+  jobs:
+    - name: test
+      run: npm test
