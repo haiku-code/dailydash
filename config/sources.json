@@ -1,0 +1,8 @@
+[
+  {
+    "id": "geektime",
+    "name": "Geektime",
+    "feedUrl": "https://www.geektime.co.il/feed/",
+    "fixture": "geektime.xml"
+  }
+]

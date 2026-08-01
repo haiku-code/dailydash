@@ -1,0 +1,64 @@
+const MONTHS: Record<string, number> = {
+  jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+  jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11,
+};
+
+const RFC822 =
+  /^\s*(?:[A-Za-z]{3},\s*)?(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})\s+(\d{2}):(\d{2})(?::(\d{2}))?\s*([+-]\d{4}|[A-Z]{2,4})?\s*$/;
+
+/**
+ * Parse a feed date into a UTC instant.
+ *
+ * Feeds are inconsistent here: some publish RFC-822 with a numeric offset
+ * ("Tue, 29 Jul 2026 23:40:00 +0300"), some use a zone abbreviation, and some
+ * publish plain ISO 8601. Returns null for anything we can't read.
+ */
+export function parseFeedDate(input: string | undefined | null): Date | null {
+  if (!input) return null;
+  const raw = input.trim();
+  if (!raw) return null;
+
+  const m = RFC822.exec(raw);
+  if (m) {
+    const [, day, monthName, year, hour, minute, second] = m;
+    const month = MONTHS[monthName.toLowerCase()];
+    if (month === undefined) return null;
+    const ms = Date.UTC(
+      Number(year),
+      month,
+      Number(day),
+      Number(hour),
+      Number(minute),
+      Number(second ?? '0'),
+    );
+    return new Date(ms);
+  }
+
+  const iso = Date.parse(raw);
+  return Number.isNaN(iso) ? null : new Date(iso);
+}
+
+/** ISO 8601 in UTC, seconds precision. */
+export function toIsoUtc(d: Date): string {
+  return `${d.toISOString().slice(0, 19)}Z`;
+}
+
+/**
+ * "3 hours ago" / "in 2 hours". Takes `now` so it can be tested.
+ */
+export function relativeTime(iso: string, now: Date): string {
+  const then = Date.parse(iso);
+  if (Number.isNaN(then)) return '';
+  const diffMin = Math.round((now.getTime() - then) / 60_000);
+  const future = diffMin < 0;
+  const mins = Math.abs(diffMin);
+
+  let label: string;
+  if (mins < 1) label = 'just now';
+  else if (mins < 60) label = `${mins} min`;
+  else if (mins < 60 * 24) label = `${Math.floor(mins / 60)}h`;
+  else label = `${Math.floor(mins / (60 * 24))}d`;
+
+  if (label === 'just now') return label;
+  return future ? `in ${label}` : `${label} ago`;
+}

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Geektime</title>
+    <link>https://www.geektime.co.il</link>
+    <description>Tech news</description>
+    <language>en</language>
+
+    <item>
+      <title>Anthropic ships sandboxed shell execution for coding agents</title>
+      <link>https://www.geektime.co.il/anthropic-sandboxed-shell/?utm_source=rss&amp;utm_medium=feed</link>
+      <description><![CDATA[<p>Coding agents can now run most shell commands inside an OS-enforced boundary instead of asking for approval on every call. Filesystem writes are pinned to the working directory and outbound network traffic goes through a domain allowlist.</p><p>Teams that had banned agent shell access are the obvious audience.</p>]]></description>
+      <pubDate>Wed, 29 Jul 2026 21:40:00 +0300</pubDate>
+      <guid>https://www.geektime.co.il/?p=41201</guid>
+      <category>AI</category>
+      <category>Security</category>
+      <category>Developer Tools</category>
+    </item>
+
+    <item>
+      <title>Israeli startup raises $18M to put agents on legacy COBOL</title>
+      <link>https://www.geektime.co.il/cobol-agents-seed/</link>
+      <description><![CDATA[The company&#8217;s pitch is unglamorous: banks can&amp;#8217;t hire COBOL developers, and the code isn&#8217;t going anywhere. Their agent reads a mainframe program, produces a spec, and generates a tested rewrite one module at a time.]]></description>
+      <pubDate>Wed, 29 Jul 2026 18:05:00 GMT</pubDate>
+      <guid>https://www.geektime.co.il/?p=41198</guid>
+      <category>Startups</category>
+    </item>
+
+    <item>
+      <title>The npm supply-chain attack that shipped for six days</title>
+      <link>https://www.geektime.co.il/npm-supply-chain-six-days/?utm_campaign=daily&amp;ref=newsletter</link>
+      <description><![CDATA[<p>A popular build plugin was republished with a post-install script that exfiltrated environment variables. It sat in the registry for six days and made it into three widely used starter templates.</p>]]></description>
+      <pubDate>Wed, 29 Jul 2026 14:22:00 +0300</pubDate>
+      <guid>https://www.geektime.co.il/?p=41190</guid>
+      <category>Security</category>
+      <category>Open Source</category>
+    </item>
+
+    <item>
+      <title>The npm supply-chain attack that shipped for six days</title>
+      <link>https://www.geektime.co.il/npm-supply-chain-six-days/?utm_source=twitter</link>
+      <description><![CDATA[<p>Updated: the maintainer has published a post-mortem and the registry has revoked the affected token.</p>]]></description>
+      <pubDate>Wed, 29 Jul 2026 19:50:00 +0300</pubDate>
+      <guid>https://www.geektime.co.il/?p=41190&amp;republished=1</guid>
+      <category>Security</category>
+    </item>
+
+    <item>
+      <link>https://www.geektime.co.il/orphan-item/</link>
+      <description>An entry whose title never made it out of the CMS.</description>
+      <pubDate>Wed, 29 Jul 2026 13:10:00 +0300</pubDate>
+      <guid>https://www.geektime.co.il/?p=41188</guid>
+      <category>Misc</category>
+    </item>
+
+    <item>
+      <title>Benchmark: agent test-writing beats humans on coverage, loses on intent</title>
+      <link>https://www.geektime.co.il/agent-test-writing-benchmark/</link>
+      <description><![CDATA[<p>Across 400 modules, generated suites hit higher line coverage than the human-written baseline while missing more of the cases a reviewer called &quot;the ones that matter&quot;. The authors argue coverage was always the wrong number.</p>]]></description>
+      <pubDate>Wed, 29 Jul 2026 11:35:00 +0300</pubDate>
+      <guid>https://www.geektime.co.il/?p=41185</guid>
+      <category>AI</category>
+      <category>Testing</category>
+    </item>
+
+    <item>
+      <title>Vite 7 lands with a rewritten dev server</title>
+      <link>//www.geektime.co.il/vite-7-dev-server/</link>
+      <description>Cold start on a 3,000-module app drops from four seconds to under one. The plugin API is unchanged.</description>
+      <pubDate>Wed, 29 Jul 2026 09:15:00 +0300</pubDate>
+      <guid>https://www.geektime.co.il/?p=41180</guid>
+    </item>
+
+    <item>
+      <title>Postgres 19 makes logical replication usable for majors upgrades</title>
+      <link>https://www.geektime.co.il/postgres-19-logical-replication/</link>
+      <description><![CDATA[<p>DDL replication and sequence sync close the two gaps that forced teams into dump-and-restore windows.</p>]]></description>
+      <pubDate>Wed, 29 Jul 2026 07:50:00 -0500</pubDate>
+      <guid>https://www.geektime.co.il/?p=41176</guid>
+      <category>Databases</category>
+    </item>
+
+    <item>
+      <title>Remote-first is quietly becoming remote-mostly in Israeli tech</title>
+      <link>https://www.geektime.co.il/remote-mostly-israeli-tech/</link>
+      <description><![CDATA[<p>A survey of 92 companies finds the median moved from two office days to three over eighteen months, with no change in stated policy.</p>]]></description>
+      <pubDate>Wed, 29 Jul 2026 06:20:00 +0300</pubDate>
+      <guid>https://www.geektime.co.il/?p=41171</guid>
+      <category>Careers</category>
+    </item>
+
+    <item>
+      <title>Retro: three years of running Kubernetes for four services</title>
+      <link>https://www.geektime.co.il/k8s-four-services-retro/</link>
+      <description><![CDATA[<p>An honest write-up of a platform decision that cost more than it returned, and what the team runs now.</p>]]></description>
+      <pubDate>Tue, 28 Jul 2026 16:40:00 +0300</pubDate>
+      <guid>https://www.geektime.co.il/?p=41150</guid>
+      <category>Infrastructure</category>
+    </item>
+
+    <item>
+      <title>Archive: the week the CDN went down</title>
+      <link>https://www.geektime.co.il/cdn-outage-week/</link>
+      <description><![CDATA[<p>Older coverage, kept in the feed for context.</p>]]></description>
+      <pubDate>Sat, 25 Jul 2026 10:00:00 +0300</pubDate>
+      <guid>https://www.geektime.co.il/?p=40980</guid>
+      <category>Infrastructure</category>
+    </item>
+  </channel>
+</rss>

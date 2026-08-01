@@ -1,0 +1,7 @@
+{
+  "interests": ["ai", "agents", "developer tools", "security", "startups"],
+  "windowHours": 24,
+  "freshnessThresholdHours": 12,
+  "maxArticles": 8,
+  "inboxUrl": ""
+}

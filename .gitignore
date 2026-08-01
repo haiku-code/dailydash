@@ -1,0 +1,11 @@
+node_modules
+dist
+.DS_Store
+*.log
+
+# Generated briefs — yours, not the repo's.
+data/*.json
+
+# Local-only notes, never committed.
+*.local.md
+.claude/settings.local.json
