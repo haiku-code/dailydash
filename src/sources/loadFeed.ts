@@ -9,6 +9,7 @@ export const projectRoot = path.resolve(here, '..', '..');
 const DAY_MS = 86_400_000;
 const PUBDATE_TAG = /<(pubDate|published|updated)>([\s\S]*?)<\/\1>/g;
 const CDATA = /^<!\[CDATA\[([\s\S]*)\]\]>$/;
+const ENTRY_BLOCK = /<(item|entry)\b[\s\S]*?<\/\1>/g;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -58,7 +59,14 @@ function offsetOf(dateString: string): number {
  * never go through here.
  */
 export function ageFixture(xml: string, now: Date): string {
-  const stamps = [...xml.matchAll(PUBDATE_TAG)]
+  // Anchor on the newest article, not the newest date in the file. A channel
+  // carries its own <pubDate> meaning "when this feed was built", which is by
+  // definition at least as new as anything in it and is often much newer. Let
+  // it set the anchor and every article lands that much further into the past,
+  // which is how a whole feed can fall out of the window. Everything still
+  // shifts by the same amount, the channel stamp included.
+  const entries = [...xml.matchAll(ENTRY_BLOCK)].map((m) => m[0]).join('');
+  const stamps = [...(entries || xml).matchAll(PUBDATE_TAG)]
     .map((m) => Date.parse(unwrapCdata(m[2]).text))
     .filter((t) => !Number.isNaN(t));
   if (stamps.length === 0) return xml;
