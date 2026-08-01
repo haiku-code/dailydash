@@ -25,17 +25,26 @@ function greeting(now: Date): string {
   return 'Good evening';
 }
 
+const HEBREW = /\p{Script=Hebrew}/u;
+
 function renderArticle(article: Article, now: Date, index: number): string {
-  // The Hebrew fixture gives every article bilingual categories, authored as
-  // adjacent Hebrew/English pairs for one concept (e.g. "בינה מלאכותית", "ai").
-  // Taking every other tag keeps one form per concept instead of showing the
-  // same concept twice; the even index lands on the Hebrew form, which is
-  // preferred since this is a Hebrew page.
-  const tags = article.tags
-    .filter((_, i) => i % 2 === 0)
+  // One feed gives every article bilingual categories, authored as adjacent
+  // Hebrew/English pairs for one concept (e.g. "בינה מלאכותית", "ai"); another
+  // gives Hebrew only. Preferring Hebrew tags, and falling back to the rest
+  // only when there are too few, keeps one form per concept on the first kind
+  // without discarding half the tags on the second. The earlier rule here took
+  // every other tag, which relied on the pairing and quietly dropped tags from
+  // any feed that does not pair them.
+  const hebrew = article.tags.filter((tag) => HEBREW.test(tag));
+  const rest = article.tags.filter((tag) => !HEBREW.test(tag));
+  const tags = [...hebrew, ...rest]
     .slice(0, 3)
     .map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`)
     .join('');
+
+  // sourceName is required on new briefs, but data/ holds files written before
+  // it existed. Falling back to the id keeps an old brief readable.
+  const sourceLabel = article.sourceName || article.source;
 
   return `
     <article class="card" style="--i:${index}">
@@ -44,7 +53,7 @@ function renderArticle(article: Article, now: Date, index: number): string {
           ${escapeHtml(article.title)}
         </a>
         <div class="meta" dir="ltr">
-          <span class="source">${escapeHtml(article.source)}</span>
+          <span class="source" dir="auto">${escapeHtml(sourceLabel)}</span>
           <span class="dot">·</span>
           <time datetime="${escapeHtml(article.publishedAt)}">${escapeHtml(formatFeedTime(article.publishedAt, now))}</time>
         </div>

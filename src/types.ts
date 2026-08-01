@@ -31,6 +31,12 @@ export interface Article {
   url: string;
   /** Source id, e.g. "geektime". */
   source: string;
+  /**
+   * Source display name, e.g. "Geektime". What the card is labelled with.
+   * The id is a slug and reads like one; the browser cannot open config to
+   * look the name up, so it travels with the article.
+   */
+  sourceName: string;
   /** ISO 8601, UTC. */
   publishedAt: string;
   /** Plain text, no markup, no entities. */

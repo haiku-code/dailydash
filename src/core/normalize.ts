@@ -102,6 +102,7 @@ export function normalizeItem(raw: RawItem, source: SourceConfig): Article | nul
     title,
     url,
     source: source.id,
+    sourceName: source.name,
     publishedAt: toIsoUtc(published),
     excerpt,
     tags: toTags(raw.category),
