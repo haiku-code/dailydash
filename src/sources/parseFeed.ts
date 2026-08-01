@@ -24,13 +24,22 @@ function textOf(node: unknown): string | undefined {
   return undefined;
 }
 
-function categoriesOf(node: unknown): string | string[] | undefined {
-  if (node == null) return undefined;
-  if (Array.isArray(node)) {
-    const values = node.map(textOf).filter((v): v is string => Boolean(v));
-    return values.length ? values : undefined;
-  }
-  return textOf(node);
+function valuesOf(node: unknown): string[] {
+  if (node == null) return [];
+  const list = Array.isArray(node) ? node : [node];
+  return list.map(textOf).filter((v): v is string => Boolean(v));
+}
+
+/**
+ * Subject labels, from wherever this feed keeps them.
+ *
+ * WordPress emits repeated <category> elements. Ynet's CMS emits one <tags>
+ * holding a comma-joined list instead, and no <category> at all. Both are
+ * collected verbatim here; splitting the joined form is normalize's job.
+ */
+function categoriesOf(entry: Record<string, any>): string | string[] | undefined {
+  const values = [...valuesOf(entry.category), ...valuesOf(entry.tags)];
+  return values.length ? values : undefined;
 }
 
 /**
@@ -58,7 +67,7 @@ export function parseFeed(xml: string): RawItem[] {
       description: textOf(entry.description) ?? textOf(entry.summary) ?? textOf(entry.content),
       pubDate: textOf(entry.pubDate) ?? textOf(entry.published) ?? textOf(entry.updated),
       guid: textOf(entry.guid) ?? textOf(entry.id),
-      category: categoriesOf(entry.category),
+      category: categoriesOf(entry),
     };
   });
 }

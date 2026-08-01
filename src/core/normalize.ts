@@ -45,13 +45,35 @@ export function articleId(canonicalUrl: string): string {
   return (h1.toString(16) + h2.toString(16)).padStart(16, '0').slice(0, 16);
 }
 
+/**
+ * Labels that name a section of the publication rather than a subject of the
+ * story. They rank like any other tag, which is the problem: a section called
+ * "7 ימים" would score five points against an interest in "7 ימים" without the
+ * article being about anything of the sort.
+ *
+ * Deliberately short. Of the 74 distinct tags in the Ynet fixture only this one
+ * is a section marker; the rest are real subjects, including country names that
+ * look editorial but are what the story is about. Add to it when a feed starts
+ * shipping a new section name, not on suspicion.
+ */
+const EDITORIAL_TAGS = new Set(['7 ימים']);
+
+/**
+ * Subject labels, cleaned and split.
+ *
+ * Feeds disagree on shape: one label per element, or several joined by commas
+ * in a single element. Splitting on commas handles both, since a subject label
+ * with a comma inside it is not a thing any of these feeds produce.
+ */
 function toTags(category: RawItem['category']): string[] {
   if (!category) return [];
   const list = Array.isArray(category) ? category : [category];
   const seen = new Set<string>();
   for (const entry of list) {
-    const tag = stripHtml(String(entry)).toLowerCase().trim();
-    if (tag) seen.add(tag);
+    for (const part of String(entry).split(',')) {
+      const tag = stripHtml(part).toLowerCase().trim();
+      if (tag && !EDITORIAL_TAGS.has(tag)) seen.add(tag);
+    }
   }
   return [...seen];
 }

@@ -14,6 +14,11 @@ export interface RawItem {
   description?: string;
   pubDate?: string;
   guid?: string;
+  /**
+   * Whatever the feed offered as subject labels, verbatim. WordPress sends one
+   * <category> per subject; Ynet sends a single <tags> holding a comma-joined
+   * list. Both land here untouched and normalize sorts them out.
+   */
   category?: string | string[];
 }
 
@@ -37,7 +42,7 @@ export interface Article {
 
 /** What one ingest run produces, and what the dashboard renders. */
 export interface Brief {
-  /** ISO 8601, UTC — when this brief was built. */
+  /** ISO 8601, UTC - when this brief was built. */
   fetchedAt: string;
   articles: Article[];
 }
