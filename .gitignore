@@ -7,7 +7,6 @@ dist
 data/*.json
 
 # Local-only notes, never committed.
-*.local.md
 .claude/settings.local.json
 
 # Playwright screenshot scratch.
