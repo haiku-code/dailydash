@@ -89,3 +89,19 @@ export function relativeTime(iso: string, now: Date): string {
   if (label === 'just now') return label;
   return future ? `in ${label}` : `${label} ago`;
 }
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+/**
+ * "22 August 2026", for a document heading rather than a card.
+ *
+ * Hand-rolled rather than handed to Intl: nothing else in the app uses Intl,
+ * and the output of a document people compare byte for byte should not shift
+ * with the runtime's ICU build. Local getters, matching formatFeedTime above.
+ */
+export function formatLongDate(d: Date): string {
+  return `${d.getDate()} ${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`;
+}

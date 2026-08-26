@@ -23,7 +23,8 @@ npm run typecheck  # tsc --noEmit
 ```
 config/     sources.json (feeds) and settings.json (interests, window, caps)
 fixtures/   canned feed XML so the app works offline
-src/core/   pure functions: normalize, dedupe, window, rank, freshness, dates, text
+src/core/   pure functions: normalize, dedupe, window, rank, freshness, dates, text,
+            markdown
 src/sources/ feed loading and XML parsing
 src/summarize/ Summarizer implementations
 src/store/  reading and writing data/<date>.json
